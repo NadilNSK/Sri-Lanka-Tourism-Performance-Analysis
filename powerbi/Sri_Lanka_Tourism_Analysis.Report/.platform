@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Sri_Lanka_Tourism_Analysis"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "f2627246-b558-469c-86fa-9e8e710c7457"
+  }
+}

@@ -1,0 +1,71 @@
+table Tourism_Earnings
+	lineageTag: 7166ac5c-9a68-4601-a92b-c935d79bd0b9
+
+	measure 'Total Earnings USD Mn' = SUM(Tourism_Earnings[Earnings_USD_Mn])
+		formatString: #,0.00
+		lineageTag: b864ec20-f141-4e2e-9233-1ac7e9c3b6e5
+
+	column Month
+		dataType: string
+		lineageTag: 0ea15932-85aa-410c-9037-5fd50cfecb1c
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 9316b3fc-13ea-41db-8ec2-5bb4cc239447
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = User
+
+	column Earnings_USD_Mn
+		dataType: double
+		formatString: #,0.00
+		lineageTag: cec779fa-eac2-4504-bb8b-ef5684b5417e
+		summarizeBy: sum
+		sourceColumn: Earnings_USD_Mn
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthStart
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 9d79e6da-abbd-48da-ac26-06a2516f344b
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Tourism_Earnings = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(RawDataFolder & "\table2.14.1_20261030_e.xlsx"), null, true),
+				    Sheet1_Sheet = Source{[Item="Sheet1",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet1_Sheet, [PromoteAllScalars=true]),
+				    #"Removed Top Rows" = Table.Skip(#"Promoted Headers",2),
+				    #"Promoted Headers1" = Table.PromoteHeaders(#"Removed Top Rows", [PromoteAllScalars=true]),
+				    #"Kept First Rows" = Table.FirstN(#"Promoted Headers1",12),
+				    #"Renamed Columns" = Table.RenameColumns(#"Kept First Rows",{{"Column1", "Month"}}),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Renamed Columns",{"Month", "2021", "2022", "2023", "2024", "2025"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Removed Other Columns",{{"Month", type text}, {"2021", type number}, {"2022", type number}, {"2023", type number}, {"2024", type number}, {"2025", type number}}),
+				    #"Unpivoted Other Columns" = Table.UnpivotOtherColumns(#"Changed Type", {"Month"}, "Attribute", "Value"),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Unpivoted Other Columns",{{"Attribute", "Year"}, {"Value", "Earnings_USD_Mn"}}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Renamed Columns1",{{"Year", Int64.Type}, {"Earnings_USD_Mn", type number}}),
+				    #"Inserted Merged Column" = Table.AddColumn(#"Changed Type1", "MonthYear", each Text.Combine({[Month], Text.From([Year], "en-US")}, " "), type text),
+				    #"Added Prefix" = Table.TransformColumns(#"Inserted Merged Column", {{"MonthYear", each "01 " & _, type text}}),
+				    #"Changed Type with Locale" = Table.TransformColumnTypes(#"Added Prefix", {{"MonthYear", type date}}, "en-GB"),
+				    #"Renamed Columns2" = Table.RenameColumns(#"Changed Type with Locale",{{"MonthYear", "MonthStart"}})
+				in
+				    #"Renamed Columns2"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

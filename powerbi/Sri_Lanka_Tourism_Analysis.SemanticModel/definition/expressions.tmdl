@@ -1,0 +1,128 @@
+expression RawDataFolder = "REPLACE_WITH_LOCAL_PATH\data\raw" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 8a1f2c3d-4e5b-4789-abcd-0123456789ab
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression Arrivals_2021 =
+		let
+		    Source = Excel.Workbook(File.Contents(RawDataFolder & "\Tourist Arrival - January to December 2021549178717.xlsx"), null, true),
+		    Sheet1_Sheet = Source{[Item="Sheet1",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Sheet1_Sheet, [PromoteAllScalars=true]),
+		    #"Removed Top Rows" = Table.Skip(#"Promoted Headers",1),
+		    #"Promoted Headers1" = Table.PromoteHeaders(#"Removed Top Rows", [PromoteAllScalars=true]),
+		    #"Selected Columns" = Table.SelectColumns(#"Promoted Headers1",{"Column2", "Country", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Selected Columns",{{"Column2", Int64.Type}, {"Country", type text}, {"Jan", Int64.Type}, {"Feb", Int64.Type}, {"Mar", Int64.Type}, {"Apr", Int64.Type}, {"May", Int64.Type}, {"Jun", Int64.Type}, {"Jul", Int64.Type}, {"Aug", Int64.Type}, {"Sep", Int64.Type}, {"Oct", Int64.Type}, {"Nov", Int64.Type}, {"Dec", Int64.Type}}),
+		    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each ([Column2] <> null)),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Filtered Rows",{"Country", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"}),
+		    #"Unpivoted Other Columns" = Table.UnpivotOtherColumns(#"Removed Other Columns", {"Country"}, "Attribute", "Value"),
+		    #"Renamed Columns" = Table.RenameColumns(#"Unpivoted Other Columns",{{"Attribute", "Month"}, {"Value", "Arrivals"}}),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Renamed Columns",{{"Arrivals", Int64.Type}}),
+		    #"Added Custom" = Table.AddColumn(#"Changed Type1", "Year", each 2021),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Added Custom",{{"Year", Int64.Type}}),
+		    #"Capitalized Each Word" = Table.TransformColumns(#"Changed Type2",{{"Country", Text.Proper, type text}})
+		in
+		    #"Capitalized Each Word"
+	lineageTag: cf69d018-67dc-4786-beb7-7815fa88717d
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Arrivals_2025 =
+		let
+		    Source = Excel.Workbook(File.Contents(RawDataFolder & "\All_Countries_Jan_ Dec_ 2025 Final.xlsx"), null, true),
+		    #"All Country_Sheet" = Source{[Item="All Country",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"All Country_Sheet", [PromoteAllScalars=true]),
+		    #"Removed Top Rows" = Table.Skip(#"Promoted Headers",1),
+		    #"Promoted Headers1" = Table.PromoteHeaders(#"Removed Top Rows", [PromoteAllScalars=true]),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers1",{"Country", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Removed Other Columns",{{"Country", type text}}),
+		    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each ([Country] <> null and [Country] <> "Country")),
+		    #"Unpivoted Other Columns" = Table.UnpivotOtherColumns(#"Filtered Rows", {"Country"}, "Attribute", "Value"),
+		    #"Renamed Columns" = Table.RenameColumns(#"Unpivoted Other Columns",{{"Attribute", "Month"}, {"Value", "Arrivals"}}),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Renamed Columns",{{"Arrivals", Int64.Type}}),
+		    #"Inserted Literal" = Table.AddColumn(#"Changed Type1", "Year", each "2025", type text),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Inserted Literal",{{"Year", Int64.Type}})
+		in
+		    #"Changed Type2"
+	lineageTag: f4eb3e50-86c4-4e7a-8ef6-b747b0121cd6
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Arrivals_2024 =
+		let
+		    Source = Excel.Workbook(File.Contents(RawDataFolder & "\All-Countries-2024-Jan-Dec.xlsx"), null, true),
+		    Sheet1_Sheet = Source{[Item="Sheet1",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Sheet1_Sheet, [PromoteAllScalars=true]),
+		    #"Promoted Headers1" = Table.PromoteHeaders(#"Promoted Headers", [PromoteAllScalars=true]),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers1",{"Country", "Jan", "Feb", "Mar", "April", " May ", "June", "July", "August", "Sep", "Oct", "Nov", "Dec"}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Removed Other Columns",{{"Country", type text}, {"Jan", Int64.Type}, {"Feb", Int64.Type}, {"Mar", Int64.Type}, {"April", Int64.Type}, {" May ", Int64.Type}, {"June", Int64.Type}, {"July", Int64.Type}, {"August", Int64.Type}, {"Sep", Int64.Type}, {"Oct", Int64.Type}, {"Nov", Int64.Type}, {"Dec", Int64.Type}}),
+		    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each ([Country] <> null)),
+		    #"Renamed Columns" = Table.RenameColumns(#"Filtered Rows",{{"April", "Apr"}, {" May ", "May"}, {"June", "Jun"}, {"July", "Jul"}, {"August", "Aug"}}),
+		    #"Unpivoted Other Columns" = Table.UnpivotOtherColumns(#"Renamed Columns", {"Country"}, "Attribute", "Value"),
+		    #"Renamed Columns1" = Table.RenameColumns(#"Unpivoted Other Columns",{{"Attribute", "Month"}, {"Value", "Arrivals"}}),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Renamed Columns1",{{"Arrivals", Int64.Type}}),
+		    #"Inserted Literal" = Table.AddColumn(#"Changed Type1", "Literal", each "2024", type text),
+		    #"Renamed Columns2" = Table.RenameColumns(#"Inserted Literal",{{"Literal", "Year"}}),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Renamed Columns2",{{"Year", Int64.Type}})
+		in
+		    #"Changed Type2"
+	lineageTag: 4dc5b659-583b-49ef-9992-35807550ba72
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Arrivals_2023 =
+		let
+		    Source = Excel.Workbook(File.Contents(RawDataFolder & "\All Countries 2023 ( Jan _ Dec).xlsx"), null, true),
+		    Sheet1_Sheet = Source{[Item="Sheet1",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(Sheet1_Sheet, [PromoteAllScalars=true]),
+		    #"Removed Top Rows" = Table.Skip(#"Promoted Headers",1),
+		    #"Promoted Headers1" = Table.PromoteHeaders(#"Removed Top Rows", [PromoteAllScalars=true]),
+		    #"Filtered Rows" = Table.SelectRows(#"Promoted Headers1", each ([Country] <> null)),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Filtered Rows",{"Country", "January ", "February ", "March", "April", "May", "June", "July", "Aug", "Sep", "Oct", "Nov", "Dec"}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Removed Other Columns",{{"January ", "Jan"}, {"February ", "Feb"}, {"March", "Mar"}, {"April", "Apr"}, {"June", "Jun"}, {"July", "Jul"}}),
+		    #"Unpivoted Other Columns" = Table.UnpivotOtherColumns(#"Renamed Columns", {"Country"}, "Attribute", "Value"),
+		    #"Renamed Columns1" = Table.RenameColumns(#"Unpivoted Other Columns",{{"Attribute", "Month"}, {"Value", "Arrivals"}}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Renamed Columns1",{{"Country", type text}, {"Arrivals", Int64.Type}, {"Month", type text}}),
+		    #"Inserted Literal" = Table.AddColumn(#"Changed Type", "Year", each "2023", type text),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Inserted Literal",{{"Year", Int64.Type}})
+		in
+		    #"Changed Type1"
+	lineageTag: aa0af388-293b-437f-8f1d-f4ae3d91bbc4
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Arrivals_2022 =
+		let
+		    Source = Excel.Workbook(File.Contents(RawDataFolder & "\Tourist Arrivals All Countries - 2022(Jan - Dec)862066154.xlsx"), null, true),
+		    #"Jan ~ Dec_Sheet" = Source{[Item="Jan ~ Dec",Kind="Sheet"]}[Data],
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Jan ~ Dec_Sheet", [PromoteAllScalars=true]),
+		    #"Removed Top Rows" = Table.Skip(#"Promoted Headers",1),
+		    #"Promoted Headers1" = Table.PromoteHeaders(#"Removed Top Rows", [PromoteAllScalars=true]),
+		    #"Removed Other Columns" = Table.SelectColumns(#"Promoted Headers1",{"Country", "Jan ", "Feb", "Mar", "April", "May", "June", "July", " August ", " Sep", "Oct", "Nov", "Dec"}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Removed Other Columns",{{"Country", type text}}),
+		    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each ([Country] <> null and [Country] <> "Country")),
+		    #"Unpivoted Other Columns" = Table.UnpivotOtherColumns(#"Filtered Rows", {"Country"}, "Attribute", "Value"),
+		    #"Renamed Columns" = Table.RenameColumns(#"Unpivoted Other Columns",{{"Attribute", "Month"}, {"Value", "Arrivals"}}),
+		    #"Trimmed Text" = Table.TransformColumns(#"Renamed Columns",{{"Month", Text.Trim, type text}}),
+		    #"Extracted First Characters" = Table.TransformColumns(#"Trimmed Text", {{"Month", each Text.Start(_, 3), type text}}),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Extracted First Characters",{{"Arrivals", Int64.Type}}),
+		    #"Inserted Literal" = Table.AddColumn(#"Changed Type1", "Literal", each "2022", type text),
+		    #"Renamed Columns1" = Table.RenameColumns(#"Inserted Literal",{{"Literal", "Year"}}),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Renamed Columns1",{{"Year", Int64.Type}})
+		in
+		    #"Changed Type2"
+	lineageTag: ddadbe8e-053b-4db7-b450-960b3127846b
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

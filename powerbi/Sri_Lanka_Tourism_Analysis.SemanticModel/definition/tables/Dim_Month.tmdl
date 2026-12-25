@@ -1,0 +1,106 @@
+table Dim_Month
+	lineageTag: 1970b2c4-9777-424e-9ab9-facea3ec2483
+	dataCategory: Time
+
+	measure 'Selected Period Label' =
+			VAR yMin = MIN(Dim_Month[Year])
+			VAR yMax = MAX(Dim_Month[Year])
+			RETURN
+			IF(yMin = yMax, FORMAT(yMin, "0"), FORMAT(yMin, "0") & " - " & FORMAT(yMax, "0"))
+		lineageTag: 4a1b2c3d-2222-4000-8000-000000000002
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: 7f0c91a4-b11e-4b7f-a8c4-9d2c5e3a1001
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Month
+		dataType: string
+		lineageTag: c3372041-a21a-467a-8312-9ed02ffbc3b8
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: MonthNumber
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: f429e28c-b10d-4a96-bf51-aec94bc0a7f7
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = User
+
+	column MonthStart
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 4fba6726-982f-4150-af88-2e8474726dac
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column MonthNumber
+		dataType: int64
+		formatString: 0
+		lineageTag: 327cc83a-58ad-4340-b1ae-e18394b322b7
+		summarizeBy: none
+		sourceColumn: MonthNumber
+
+		annotation SummarizationSetBy = User
+
+	column QuarterNumber
+		dataType: int64
+		formatString: 0
+		lineageTag: 9e4b2c1a-4c3b-42f0-a210-1b2c3d4e5f02
+		summarizeBy: none
+		sourceColumn: QuarterNumber
+
+		annotation SummarizationSetBy = User
+
+	column Quarter
+		dataType: string
+		lineageTag: 1b2c3d4e-5f60-4789-9abc-def012345603
+		summarizeBy: none
+		sourceColumn: Quarter
+		sortByColumn: QuarterNumber
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Month = m
+		mode: import
+		source =
+				let
+				    StartDate = #date(2021, 1, 1),
+				    EndDate = #date(2025, 12, 31),
+				    DayCount = Duration.Days(EndDate - StartDate) + 1,
+				    DateList = List.Dates(StartDate, DayCount, #duration(1, 0, 0, 0)),
+				    ToTable = Table.FromList(DateList, Splitter.SplitByNothing(), {"Date"}, null, ExtraValues.Error),
+				    ChangedType = Table.TransformColumnTypes(ToTable, {{"Date", type date}}),
+				    AddYear = Table.AddColumn(ChangedType, "Year", each Date.Year([Date]), Int64.Type),
+				    AddMonthNumber = Table.AddColumn(AddYear, "MonthNumber", each Date.Month([Date]), Int64.Type),
+				    AddMonth = Table.AddColumn(AddMonthNumber, "Month", each Date.MonthName([Date], "en-US"), type text),
+				    AddMonthStart = Table.AddColumn(AddMonth, "MonthStart", each Date.StartOfMonth([Date]), type date),
+				    AddQuarterNumber = Table.AddColumn(AddMonthStart, "QuarterNumber", each Date.QuarterOfYear([Date]), Int64.Type),
+				    AddQuarter = Table.AddColumn(AddQuarterNumber, "Quarter", each "Q" & Text.From([QuarterNumber]), type text)
+				in
+				    AddQuarter
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

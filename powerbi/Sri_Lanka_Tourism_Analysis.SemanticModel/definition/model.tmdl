@@ -1,0 +1,22 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["RawDataFolder","Arrivals_2025","Arrivals_2024","Arrivals_2023","Arrivals_2022","Arrivals_2021","Tourist_Arrivals_5Y","Tourism_Earnings","Dim_Month","Dim_Country"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Tourist_Arrivals_5Y
+ref table Tourism_Earnings
+ref table Dim_Month
+ref table Dim_Country
+
+ref cultureInfo en-US
+

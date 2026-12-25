@@ -1,0 +1,28 @@
+table Dim_Country
+	lineageTag: b2f6be10-4589-482d-a51b-15becf8be926
+
+	measure 'Selected Country Label' = IF(HASONEVALUE(Dim_Country[Country]), SELECTEDVALUE(Dim_Country[Country]), "All Source Markets")
+		lineageTag: 4a1b2c3d-1111-4000-8000-000000000001
+
+	column Country
+		dataType: string
+		lineageTag: 92c0fb47-db20-48ea-a5a9-dfb27acdd76d
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Country = m
+		mode: import
+		source =
+				let
+				    Source = Tourist_Arrivals_5Y,
+				    #"Removed Other Columns" = Table.SelectColumns(Source,{"Country"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns")
+				in
+				    #"Removed Duplicates"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

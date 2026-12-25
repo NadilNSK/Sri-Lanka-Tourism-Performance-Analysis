@@ -1,0 +1,74 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 237.20940278226698,
+            "y": 300.11477091011164
+          },
+          "nodeIndex": "Dim_Country",
+          "nodeLineageTag": "b2f6be10-4589-482d-a51b-15becf8be926",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 578.0561659446995,
+            "y": 52.65445634792372
+          },
+          "nodeIndex": "Dim_Month",
+          "nodeLineageTag": "1970b2c4-9777-424e-9ab9-facea3ec2483",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 762.75152724079169,
+            "y": 400.84920218314505
+          },
+          "nodeIndex": "Tourism_Earnings",
+          "nodeLineageTag": "7166ac5c-9a68-4601-a92b-c935d79bd0b9",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": -49
+          },
+          "nodeIndex": "Tourist_Arrivals_5Y",
+          "nodeLineageTag": "c8c35daa-2fde-4504-9945-4e899e2d439b",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 79.553182037699855,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

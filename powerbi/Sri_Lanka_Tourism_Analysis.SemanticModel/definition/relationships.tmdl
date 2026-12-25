@@ -1,0 +1,12 @@
+relationship AutoDetected_c2d58580-4a76-4783-8bce-839162c33351
+	fromColumn: Tourist_Arrivals_5Y.Country
+	toColumn: Dim_Country.Country
+
+relationship aff45ac7-bd3b-a759-7dea-cd5486579f16
+	fromColumn: Tourist_Arrivals_5Y.MonthStart
+	toColumn: Dim_Month.Date
+
+relationship dfb92b8c-3302-0bd7-351f-9e7447c7712a
+	fromColumn: Tourism_Earnings.MonthStart
+	toColumn: Dim_Month.Date
+

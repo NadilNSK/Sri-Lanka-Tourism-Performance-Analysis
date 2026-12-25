@@ -1,0 +1,127 @@
+table Tourist_Arrivals_5Y
+	lineageTag: c8c35daa-2fde-4504-9945-4e899e2d439b
+
+	measure 'Total Arrivals' = SUM(Tourist_Arrivals_5Y[Arrivals])
+		formatString: #,0
+		lineageTag: dbc4fdaa-d1c8-40b2-8ac3-9ec80de7f9dd
+
+	measure 'Average Monthly Arrivals' =
+			
+			DIVIDE(
+			    [Total Arrivals],
+			    DISTINCTCOUNT(Dim_Month[MonthStart])
+			)
+		formatString: #,0
+		lineageTag: 8ec2a4f4-5a14-4897-bddc-a6db61ebd6ed
+
+	column Country
+		dataType: string
+		lineageTag: 68fcb50c-112b-4ac0-a336-ff2509e06a3c
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: string
+		lineageTag: 6b887b97-8ae6-4aa5-8171-f54007f1312b
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column Arrivals
+		dataType: int64
+		formatString: #,0
+		lineageTag: 56778115-c1c5-4523-9c99-b29f6a7ef20f
+		summarizeBy: sum
+		sourceColumn: Arrivals
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 052a3d5f-48ce-4c4b-b407-f581c91b135d
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = User
+
+	column MonthStart
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 68c02cfe-1bb8-4681-a8e5-aacf896cd644
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column MonthNumber
+		dataType: int64
+		formatString: 0
+		lineageTag: 14c2588f-179b-4c81-8975-8507f174ce3c
+		summarizeBy: none
+		sourceColumn: MonthNumber
+
+		annotation SummarizationSetBy = User
+
+	partition Tourist_Arrivals_5Y = m
+		mode: import
+		source =
+				let
+				    Source = Table.Combine({Arrivals_2021, Arrivals_2022, Arrivals_2023, Arrivals_2024, Arrivals_2025}),
+				    #"Filtered Rows" = Table.SelectRows(Source, each true),
+				    #"Inserted Merged Column" = Table.AddColumn(#"Filtered Rows", "MonthYear", each Text.Combine({[Month], Text.From([Year], "en-US")}, " "), type text),
+				    #"Added Prefix" = Table.TransformColumns(#"Inserted Merged Column", {{"MonthYear", each "01 " & _, type text}}),
+				    #"Changed Type with Locale" = Table.TransformColumnTypes(#"Added Prefix", {{"MonthYear", type date}}, "en-GB"),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type with Locale",{{"MonthYear", "MonthStart"}}),
+				    #"Inserted Month" = Table.AddColumn(#"Renamed Columns", "Month.1", each Date.Month([MonthStart]), Int64.Type),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Inserted Month",{{"Month.1", "MonthNumber"}}),
+				    #"Trimmed Text" = Table.TransformColumns(#"Renamed Columns1",{{"Country", Text.Trim, type text}}),
+				    #"Cleaned Text" = Table.TransformColumns(#"Trimmed Text",{{"Country", Text.Clean, type text}}),
+				    #"Collapsed Spaces" = Table.ReplaceValue(#"Cleaned Text","  "," ",Replacer.ReplaceText,{"Country"}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Collapsed Spaces","Antigua & Barbuda","Antigua and Barbuda",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value1" = Table.ReplaceValue(#"Replaced Value","Antigua And Barbuda","Antigua and Barbuda",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value2" = Table.ReplaceValue(#"Replaced Value1","Bosnia & Herzegovina","Bosnia and Herzegovina",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value3" = Table.ReplaceValue(#"Replaced Value2","Bosnia","Bosnia and Herzegovina",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value4" = Table.ReplaceValue(#"Replaced Value3","Brunei","Brunei Darussalam",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value5" = Table.ReplaceValue(#"Replaced Value4","South Africa-Zuid Afrika","South Africa",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value6" = Table.ReplaceValue(#"Replaced Value5","Viet Nam","Vietnam",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value7" = Table.ReplaceValue(#"Replaced Value6","Kosovar","Kosovo",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value8" = Table.ReplaceValue(#"Replaced Value7","Cote Divoire","Cote d'Ivoire",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value8b" = Table.ReplaceValue(#"Replaced Value8","Cote d'lvoire","Cote d'Ivoire",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value9" = Table.ReplaceValue(#"Replaced Value8b","Gambia, The","The Gambia",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value10" = Table.ReplaceValue(#"Replaced Value9","Gambia","The Gambia",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value11" = Table.ReplaceValue(#"Replaced Value10","Burkina","Burkina Faso",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value12" = Table.ReplaceValue(#"Replaced Value11","Lao Peoples","Lao People's Democratic Republic",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value13" = Table.ReplaceValue(#"Replaced Value12","Lao Peoples Dem. Rep.","Lao People's Democratic Republic",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value14" = Table.ReplaceValue(#"Replaced Value13","Lao, People's Democratic","Lao People's Democratic Republic",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value15" = Table.ReplaceValue(#"Replaced Value14","Lao, People's Democratic Republic","Lao People's Democratic Republic",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value16" = Table.ReplaceValue(#"Replaced Value15","Zambia (Northern Rhodesia)","Zambia",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value17" = Table.ReplaceValue(#"Replaced Value16","Zambia(Northern Rhodesia)","Zambia",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value18" = Table.ReplaceValue(#"Replaced Value17","Yemen (Yemen Arab Rep.)","Yemen",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value19" = Table.ReplaceValue(#"Replaced Value18","Yemen (Yemen Arab Republic)","Yemen",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value20" = Table.ReplaceValue(#"Replaced Value19","Congo, Republic Of.","Republic of Congo",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value21" = Table.ReplaceValue(#"Replaced Value20","Congo The Dem Repof The","Democratic Republic of Congo",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value22" = Table.ReplaceValue(#"Replaced Value21","Congo, The Democratic Republic","Democratic Republic of Congo",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value24" = Table.ReplaceValue(#"Replaced Value22","Taiwan Province Of China","Taiwan",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value25" = Table.ReplaceValue(#"Replaced Value24","Taiwan Province of China","Taiwan",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value26" = Table.ReplaceValue(#"Replaced Value25","Libya(Libyan Arab Jamahir)","Libya",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value27" = Table.ReplaceValue(#"Replaced Value26","Saint Vincent The Grenadi","Saint Vincent and the Grenadines",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value28" = Table.ReplaceValue(#"Replaced Value27","Saint Vincent and the Grenadi","Saint Vincent and the Grenadines",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value29" = Table.ReplaceValue(#"Replaced Value28","Slovakia(Slovak Republic)","Slovakia",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value30" = Table.ReplaceValue(#"Replaced Value29","Republic Of Zimbabwe","Zimbabwe",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value31" = Table.ReplaceValue(#"Replaced Value30","TUVALU","Tuvalu",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value32" = Table.ReplaceValue(#"Replaced Value31","Trinidad And Tobago","Trinidad and Tobago",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value33" = Table.ReplaceValue(#"Replaced Value32","TIMOR-LESTE","Timor-Leste",Replacer.ReplaceValue,{"Country"}),
+				    #"Replaced Value34" = Table.ReplaceValue(#"Replaced Value33","Saint Kitts And Nevis","Saint Kitts and Nevis",Replacer.ReplaceValue,{"Country"})
+				in
+				    #"Replaced Value34"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
